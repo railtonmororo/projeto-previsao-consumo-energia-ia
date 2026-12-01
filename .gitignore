@@ -1,0 +1,21 @@
+# Dados brutos e históricos locais gerados em uso
+data/raw/*
+!data/raw/.gitkeep
+results/historico.csv
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache e artefatos Python / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Arquivos de sistema / IDE
+.DS_Store
+Thumbs.db
+Tema 6.txt
+
