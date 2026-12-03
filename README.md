@@ -66,16 +66,17 @@ streamlit run app.py
 
 ## Ambiente Computacional e Versões Testadas
 
-*(Preencher após validação final com as versões exatas de Python e bibliotecas testadas pela equipe.)*
+*(Versões validadas em `.venv` no Windows com a suíte `pytest`; confirmar após a integração final com P3 e P4.)*
 
-- Python: `TBD`
-- pandas: `TBD`
-- numpy: `TBD`
-- scikit-learn: `TBD`
-- joblib: `TBD`
-- streamlit: `TBD`
-- matplotlib: `TBD`
-- pytest: `TBD`
+- Sistema operacional: Windows (x86_64)
+- Python: `3.13.6`
+- pandas: `3.1.2`
+- numpy: `2.5.5`
+- scikit-learn: `1.9.1`
+- joblib: `1.6.0`
+- streamlit: `1.68.0`
+- matplotlib: `3.11.2`
+- pytest: `9.2.0`
 
 ---
 
