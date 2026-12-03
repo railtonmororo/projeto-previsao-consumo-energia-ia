@@ -9,13 +9,13 @@ Projeto acadêmico de Inteligência Artificial (**Questão 6 — Sistema de prev
 
 ## Integrantes
 
-| Papel | Nome | Matrícula |
-| :--- | :--- | :--- |
-| P1 | `TBD` | `TBD` |
-| P2 | `TBD` | `TBD` |
-| P3 | `TBD` | `TBD` |
-| P4 | `TBD` | `TBD` |
-| P5 | `TBD` | `TBD` |
+| Nome | Matrícula |
+| :--- | :--- |
+| Caina Farias da Silva | 571482 |
+| Gisele Gomes Costa | 554670 |
+| Jose Humberto Clemente Freitas Filho | 566061 |
+| Jose Luis Henrique Carreiro dos Reis | 541970 |
+| Railton Araujo Mororo | 570404 |
 
 ---
 
