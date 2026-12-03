@@ -1,6 +1,21 @@
 # Previsão de Consumo Diário de Energia Elétrica Residencial
 
-Projeto acadêmico de Inteligência Artificial para previsão de consumo diário de energia elétrica (em kWh), com horizonte de 1 dia, comparando Regressão Linear, Regressão Ridge e Baseline de Persistência sobre o dataset *Individual Household Electric Power Consumption* (UCI).
+Projeto acadêmico de Inteligência Artificial (**Questão 6 — Sistema de previsão de consumo de energia**) para previsão de consumo diário de energia elétrica (em **kWh**), com horizonte de 1 dia.
+
+- **Problema:** prever o consumo diário total de energia elétrica (em kWh) do dia seguinte a partir de histórico diário agregado e atributos de calendário, respeitando a ordem temporal sem vazamento de dados futuros.
+- **Público-alvo:** residentes/gestores domésticos interessados em acompanhar e estimar o consumo diário de energia elétrica, bem como estudantes e pesquisadores que avaliam modelos de regressão em séries temporais de consumo residencial.
+- **Técnicas:** Regressão Linear, Regressão Ridge (regularização L2) e Baseline de Persistência (consumo do dia anterior).
+- **Fonte dos dados:** *Individual Household Electric Power Consumption* (UCI Machine Learning Repository) — https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption (detalhes de acesso, recorte, licença, SHA-256 e contagens documentados em `DADOS.md`).
+
+## Integrantes
+
+| Papel | Nome | Matrícula |
+| :--- | :--- | :--- |
+| P1 | `TBD` | `TBD` |
+| P2 | `TBD` | `TBD` |
+| P3 | `TBD` | `TBD` |
+| P4 | `TBD` | `TBD` |
+| P5 | `TBD` | `TBD` |
 
 ---
 
