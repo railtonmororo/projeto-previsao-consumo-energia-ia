@@ -2,20 +2,6 @@
 
 Projeto acadêmico de Inteligência Artificial para previsão de consumo diário de energia elétrica (em kWh), com horizonte de 1 dia, comparando Regressão Linear, Regressão Ridge e Baseline de Persistência sobre o dataset *Individual Household Electric Power Consumption* (UCI).
 
-## Divisão de Responsabilidades
-
-- **P1 — Dados e qualidade**: `src/config.py`, `src/data_prep.py`, `data/dados_diarios.csv`, `DADOS.md`, `tests/test_data_prep.py`
-- **P2 — Atributos e treinamento**: `src/train.py`, `models/linear.joblib`, `models/ridge.joblib`, `tests/test_train.py`
-- **P3 — Inferência e avaliação**: `src/prediction.py`, `results/metricas.csv`, `results/previsoes_teste.csv`, `results/comparacao.png`, `results/residuos.png`, `tests/test_prediction.py`
-- **P4 — Interface e demonstração**: `app.py`
-- **P5 — Persistência e integração**: `src/storage.py`, `tests/test_storage.py`, `requirements.txt`, `README.md`, `USO_DE_FERRAMENTAS.md`, gestão do repositório Git
-
-## Fluxo de Trabalho (Git)
-
-- Cada integrante trabalha em **branches curtas** a partir da `main` e integra diariamente na `main`.
-- Cada integrante escreve os testes automatizados do próprio módulo em `tests/` (arquivos separados por responsável).
-- A unidade de energia adotada em todo o sistema é **kWh**.
-
 ---
 
 ## Ambiente e Instalação
