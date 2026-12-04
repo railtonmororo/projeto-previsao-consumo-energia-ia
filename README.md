@@ -97,10 +97,10 @@ streamlit run app.py
 
 | Caso | Entrada | Saída Esperada | Saída Obtida | Comando / Evidência |
 | :--- | :--- | :--- | :--- | :--- |
-| Agregação diária real | | | | |
-| Caso principal | | | | |
-| Caso-limite (histórico insuficiente / sem observado) | | | | |
-| Entrada inválida | | | | |
-| Paridade (`prever_periodo` vs interface vs `previsoes_teste.csv`) | | | | |
-| Persistência e exportação | | | | |
-| Reprodução em clone limpo | | | | |
+| Agregação diária real | Dia `15/03/2008` (1.440 minutos em `household_power_consumption.txt` vs `data/dados_diarios.csv`) | Soma ÷ 60 igual ao valor em `data/dados_diarios.csv` com tolerância absoluta `< 10⁻⁶ kWh` | Direto do `.txt`: `26,271666666666682 kWh`; no CSV (`2008-03-15`): `26.271666666666665 kWh` (`medicoes_validas=1440`, `valido=True`); diferença `~10⁻¹⁴ kWh` | Conferência manual documentada em `DADOS.md` e verificada em `data/dados_diarios.csv` |
+| Caso principal | *(Pendente integração P3)* | | | |
+| Caso-limite (histórico insuficiente / sem observado) | *(Pendente integração P3)* | | | |
+| Entrada inválida | `data_inicio = 2009-07-10`, `data_fim = 2009-07-01` (inicial > final) e `data_inicio = 2009-06-30`, `data_fim = 2009-07-05` (fora do teste) | Mensagem clara de erro e nenhuma execução registrada em `results/historico.csv` | `validar_intervalo_teste` retornou `"A data inicial não pode ser posterior à data final. Nenhuma execução foi registrada."` e `"O intervalo deve estar contido no período de teste (01/07/2009 a 31/12/2009). Nenhuma execução foi registrada."` *(restante da validação na interface via `prever_periodo` pendente de P3)* | `app.py` (`validar_intervalo_teste` / `renderizar_aba_previsao`) |
+| Paridade (`prever_periodo` vs interface vs `previsoes_teste.csv`) | *(Pendente integração P3)* | | | |
+| Persistência e exportação | *(Pendente integração P3 na interface)* | | | |
+| Reprodução em clone limpo | *(Pendente conclusão final)* | | | |
