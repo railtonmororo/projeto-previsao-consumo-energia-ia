@@ -21,7 +21,7 @@ Projeto acadêmico de Inteligência Artificial (**Questão 6 — Sistema de prev
 
 ## Ambiente e Instalação
 
-Recomenda-se utilizar uma versão comum do Python na equipe (ex.: **Python 3.11**) e ambiente virtual isolado:
+Recomenda-se utilizar uma versão comum do Python na equipe (ex.: **Python 3.14.10**) e ambiente virtual isolado:
 
 ```bash
 python -m venv .venv
@@ -69,7 +69,7 @@ streamlit run app.py
 Versões usadas no ambiente `.venv` do Windows. A reprodução experimental foi executada com esses artefatos.
 
 - Sistema operacional: Windows (x86_64)
-- Python: `3.13.6`
+- Python: `3.14.10`
 - pandas: `3.1.2`
 - numpy: `2.5.5`
 - scikit-learn: `1.9.1`
@@ -90,25 +90,34 @@ Ridge foi selecionado pela menor RMSE na validação, com grade de `alpha` `[0.0
 - RMSE de validação por candidato (em kWh): `LinearRegression = 5.440946` | `alpha=0.01: 5.440866` | `alpha=0.1: 5.440161` | `alpha=1: 5.434460` | **`alpha=10: 5.429729`** | `alpha=100: 5.618446`.
 - Nota sobre colinearidade (`LinearRegression`): a codificação one-hot completa de `dia_semana` e `mes` com intercepto gera colinearidade perfeita entre as indicadoras e o intercepto; o `scikit-learn` resolve por mínimos quadrados de norma mínima (SVD/`lstsq`), mantendo previsões bem definidas enquanto o `Ridge` regulariza explicitamente os coeficientes.
 
-O intervalo de teste contém **184 dias**. Desses, **177** têm consumo observado válido; **128** têm também histórico válido suficiente para produzir as defasagens e a média móvel. As métricas abaixo comparam os mesmos 128 dias, para todos os métodos:
+O intervalo de teste (`2009-07-01` a `2009-12-31`) contém **184 dias de calendário**. Desses:
+- **177 dias (96,20%)** possuem consumo observado válido (`valido = True`).
+- **135 dias (73,37%)** são **previsíveis** (possuem sete dias anteriores contínuos com medição válida).
+- **128 dias (69,57%)** são **avaliáveis** (são previsíveis e possuem consumo observado válido).
+- **7 dias (3,80%)** são previsíveis sem consumo observado válido (`kwh = NaN`), recebendo previsão sem entrar em métricas ou resíduos.
+- **49 dias (26,63%)** são recusados por histórico insuficiente.
 
-| Método | Amostras | MAE (kWh) | RMSE (kWh) |
+As métricas abaixo comparam os **mesmos 128 dias avaliáveis** para os três métodos:
+
+| Método | Amostras (`n_dias`) | MAE (kWh) | RMSE (kWh) |
 | :--- | ---: | ---: | ---: |
 | Linear | 128 | 4,078762 | 5,391032 |
 | Ridge (`alpha=10`) | 128 | **4,064366** | **5,310578** |
 | Persistência (dia anterior) | 128 | 5,455189 | 7,263030 |
 
-Ridge teve o menor MAE e RMSE no teste, com uma melhora pequena sobre a regressão linear e maior sobre a persistência. Isso descreve apenas este período de teste e não garante o mesmo desempenho em outros períodos ou residências. Os resíduos médios (observado − previsto) foram **0,012736 kWh** para Linear, **−0,110276 kWh** para Ridge e **0,269726 kWh** para persistência. O desvio-padrão dos resíduos de Ridge foi **5,330295 kWh**; seu maior erro absoluto foi **22,211550 kWh**.
+Ridge obteve o menor MAE e RMSE no teste, com diferença pequena sobre a regressão linear e ganho mais expressivo sobre a persistência. Esse resultado descreve exclusivamente o período de teste avaliado e não garante o mesmo desempenho em outros períodos ou residências. Os resíduos médios (observado − previsto) foram **0,012736 kWh** para Linear, **−0,110276 kWh** para Ridge e **0,269726 kWh** para Persistência. O desvio-padrão dos resíduos de Ridge foi **5,330295 kWh**.
+
+**Exemplos de erro relevante no teste (Ridge):**
+- **`2009-12-24`** (maior erro absoluto: **22,211550 kWh**): observado `48,431567 kWh` vs. Ridge `26,220017 kWh` (Linear `27,027248 kWh`; Persistência `24,253333 kWh`). O pico elevado não foi antecipado pelos sete dias anteriores nem por variáveis externas ausentes do modelo (como rotina de véspera de feriado ou clima).
+- **`2009-12-20`** (segundo maior erro absoluto: **16,681818 kWh**): observado `19,069433 kWh` vs. Ridge `35,751251 kWh` (Linear `37,095685 kWh`; Persistência `36,738900 kWh`). Após dias anteriores de consumo alto, houve queda brusca não capturada apenas pelas defasagens recentes e pelo calendário.
 
 O diagnóstico não encontrou valores de `lag_1`, `lag_2`, `lag_7` ou `media_7d` fora das faixas observadas no treino para os dias avaliados. Isso não elimina os limites de extrapolação: os dados são de uma única residência e de 2007–2009, e os modelos não incorporam variáveis externas como clima, ocupação ou mudanças nos equipamentos. A previsão é de **um dia à frente**, não uma projeção recursiva confiável para muitos dias. Dias sem sete consumos anteriores válidos não são avaliados, pois não há histórico suficiente.
 
-`python -m src.prediction` reproduz a avaliação e gera `results/metricas_teste.csv`, `results/previsoes_teste.csv`, `results/grafico_previsoes_teste.png` e `results/grafico_residuos_teste.png`. Os gráficos usam pelo menos 30 dias do teste; o gráfico de previsões padrão usa 45 dias. Os resultados devem ser regenerados após qualquer alteração nos dados, atributos ou modelos.
+`python -m src.prediction` reproduz a avaliação e gera `results/metricas.csv`, `results/previsoes_teste.csv` (184 linhas com dias previsíveis, sem observado e recusas), `results/comparacao.png` e `results/residuos.png`. Os gráficos preservam lacunas (`NaN`) sem interligá-las; `comparacao.png` exibe janela de 45 dias corridos (acima do mínimo de 30 dias). Os resultados devem ser regenerados após qualquer alteração nos dados, atributos ou modelos.
 
-### Responsabilidade da Pessoa 3 — previsão e avaliação
+### Inferência, avaliação e verificação automatizada
 
-O módulo `src/prediction.py` carrega os modelos ajustados, produz previsões Linear, Ridge e persistência, calcula MAE/RMSE e resíduos, salva os resultados e disponibiliza as funções usadas pela interface. Os testes em `tests/test_prediction.py` cobrem, entre outros casos, histórico insuficiente, uso de atributos passados, comparação das métricas, gráficos e geração dos artefatos experimentais. `tests/test_app.py` verifica a leitura do CSV de métricas pela interface.
-
-As verificações automatizadas podem ser executadas com `python -m pytest`. A conferência manual da agregação da base está documentada em `DADOS.md`. A paridade visual entre a interface e os arquivos exportados deve ser conferida durante a demonstração da aplicação.
+O módulo `src/prediction.py` carrega os modelos ajustados, valida datas no intervalo oficial de teste (`2009-07-01` a `2009-12-31`), produz previsões `linear`, `ridge` e `ingenuo` (persistência), calcula MAE/RMSE e resíduos, gera os artefatos experimentais e atende às consultas da interface `app.py`. A suíte `python -m pytest` executa **60 testes automatizados** cobrindo preparação de dados (`tests/test_data_prep.py`), atributos/treinamento sem vazamento (`tests/test_train.py`), inferência/avaliação (`tests/test_prediction.py`), persistência (`tests/test_storage.py`) e leitura de métricas na interface (`tests/test_app.py`).
 
 ---
 
@@ -116,10 +125,10 @@ As verificações automatizadas podem ser executadas com `python -m pytest`. A c
 
 | Caso | Entrada | Saída Esperada | Saída Obtida | Comando / Evidência |
 | :--- | :--- | :--- | :--- | :--- |
-| Agregação diária real | Dia `15/03/2008` (1.440 minutos em `household_power_consumption.txt` vs `data/dados_diarios.csv`) | Soma ÷ 60 igual ao valor em `data/dados_diarios.csv` com tolerância absoluta `< 10⁻⁶ kWh` | Direto do `.txt`: `26,271666666666682 kWh`; no CSV (`2008-03-15`): `26.271666666666665 kWh` (`medicoes_validas=1440`, `valido=True`); diferença `~10⁻¹⁴ kWh` | Conferência manual documentada em `DADOS.md` e verificada em `data/dados_diarios.csv` |
-| Caso principal | *(Pendente integração P3)* | | | |
-| Caso-limite (histórico insuficiente / sem observado) | *(Pendente integração P3)* | | | |
-| Entrada inválida | `data_inicio = 2009-07-10`, `data_fim = 2009-07-01` (inicial > final) e `data_inicio = 2009-06-30`, `data_fim = 2009-07-05` (fora do teste) | Mensagem clara de erro e nenhuma execução registrada em `results/historico.csv` | `validar_intervalo_teste` retornou `"A data inicial não pode ser posterior à data final. Nenhuma execução foi registrada."` e `"O intervalo deve estar contido no período de teste (01/07/2009 a 31/12/2009). Nenhuma execução foi registrada."` *(restante da validação na interface via `prever_periodo` pendente de P3)* | `app.py` (`validar_intervalo_teste` / `renderizar_aba_previsao`) |
-| Paridade (`prever_periodo` vs interface vs `previsoes_teste.csv`) | *(Pendente integração P3)* | | | |
-| Persistência e exportação | *(Pendente integração P3 na interface)* | | | |
-| Reprodução em clone limpo | *(Pendente conclusão final)* | | | |
+| Agregação diária real | Dia `15/03/2008` (1.440 minutos em `household_power_consumption.txt` vs. `data/dados_diarios.csv`) | Soma ÷ 60 igual ao valor em `data/dados_diarios.csv` com tolerância absoluta `< 10⁻⁶ kWh` | Direto do `.txt`: `26,271666666666682 kWh`; no CSV (`2008-03-15`): `26.271666666666665 kWh` (`medicoes_validas=1440`, `valido=True`); diferença `~10⁻¹⁴ kWh` | Conferência manual documentada em `DADOS.md` e verificada em `data/dados_diarios.csv` |
+| Caso principal | Intervalo `2009-07-01` a `2009-07-09` (9 dias válidos na aba `Previsão`) | Janela dos 7 dias anteriores, três previsões + observado em kWh, gráfico comparativo e exportação CSV | 9 dias previstos sem erros (`erro=""`); ex. `2009-07-01`: `observado=20.305700`, `prev_linear=20.020265`, `prev_ridge=21.029364`, `prev_ingenuo=19.874100` kWh | `src.prediction.prever_periodo("2009-07-01", "2009-07-09")` e `app.py` (aba `Previsão`) |
+| Caso-limite (histórico insuficiente e alvo sem observado) | Intervalo real `2009-07-10` a `2009-07-12` | `2009-07-10` (sem observado) previsto; `2009-07-11` e `2009-07-12` recusados com explicação, preservando `observado` válido | `2009-07-10`: `observado=NaN`, `prev_linear=16.474533`, `prev_ridge=17.114789`, `prev_ingenuo=14.104200`, `erro=""`; `2009-07-11` (`obs=16.566133`) e `2009-07-12` (`obs=8.557967`) com previsões `NaN` e `erro="Histórico insuficiente para prever ..."` | `src.prediction.prever_periodo("2009-07-10", "2009-07-12")` e `tests/test_prediction.py` |
+| Entrada inválida | `2009-07-10` a `2009-07-01` (inicial > final) e `2009-06-30` a `2009-07-05` (fora do teste) | Mensagem clara de erro / `ValueError` e nenhuma execução registrada em `results/historico.csv` | `app.validar_intervalo_teste` e `prever_periodo` rejeitaram ambas (`"A data inicial não pode ser posterior à data final."` e período fora de `2009-07-01` a `2009-12-31`); nenhum registro gravado | `app.py` (`validar_intervalo_teste`), `src/prediction.py` (`prever_periodo`) e `tests/test_prediction.py` |
+| Paridade (`prever_periodo` vs. interface vs. `previsoes_teste.csv`) | Intervalo `2009-07-01` a `2009-07-15` (15 dias, incluindo 1 sem observado e 5 recusas) | Datas, lacunas (`NaN`) e previsões idênticas entre `prever_periodo`, CSV exportado e `results/previsoes_teste.csv` (tolerância `< 10⁻⁶ kWh`) | Datas e posições de `NaN` 100% idênticas; diferença absoluta máxima `0.0` (`observado`, `prev_linear`, `prev_ingenuo`) e `3.55e-15 kWh` (`prev_ridge`) | Comparação direta `prever_periodo`, `to_csv(index=False)` e `results/previsoes_teste.csv` |
+| Persistência e exportação | Duas consultas (`2009-07-01`–`2009-07-03` e `2009-07-10`–`2009-07-11`, `alpha=10.0`), reabertura e exportação CSV | Histórico preserva ambas as execuções (5 linhas) ao reiniciar; download CSV não duplica registros | Dois `id_execucao` UTC ISO 8601 distintos gravados (`5` linhas); `listar_execucoes` manteve `5` linhas após reabertura e após `to_csv(index=False)`; interface usa `st.session_state` | `src.storage` (`salvar_execucao`, `listar_execucoes`), `tests/test_storage.py` e `app.py` |
+| Reprodução | Ambiente `.venv` com `requirements.txt`, dados em `data/raw/` e execução integral dos scripts e testes | Reprodução dos artefatos oficiais, métricas e aprovação de toda a suíte `pytest` | `python -m src.data_prep`, `python -m src.train`, `python -m src.prediction` reproduziram os números oficiais; `python -m pytest -v` aprovou `60 passed` (0 warnings). *(Validar também em clone limpo em outro computador antes da apresentação.)* | `python -m pip install -r requirements.txt`, scripts `src.*` e `python -m pytest -v` |

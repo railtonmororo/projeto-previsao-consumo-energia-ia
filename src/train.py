@@ -80,7 +80,7 @@ def criar_atributos(df_diario: pd.DataFrame) -> pd.DataFrame:
     for atraso in (1, 2, 7):
         diario[f"lag_{atraso}"] = kwh_valido.shift(atraso)
     diario["media_7d"] = kwh_valido.shift(1).rolling(7, min_periods=7).mean()
-    diario["dia_semana"] = diario["data"].dt.dayofweek
+    diario["dia_semana"] = diario["data"].dt.day_of_week
     diario["mes"] = diario["data"].dt.month
     diario["previsao_possivel"] = diario["media_7d"].notna()
     return diario

@@ -78,22 +78,22 @@ def carregar_metricas(
     pasta_resultados: Path = RESULTS_DIR,
 ) -> tuple[pd.DataFrame | None, str | None]:
     """Lê as métricas experimentais geradas por src.prediction."""
-    caminho = pasta_resultados / "metricas_teste.csv"
+    caminho = pasta_resultados / "metricas.csv"
     if not caminho.exists():
         return None, (
-            "Arquivo `results/metricas_teste.csv` ainda não encontrado. "
+            "Arquivo `results/metricas.csv` ainda não encontrado. "
             "Execute `python -m src.prediction` (módulo P3) para gerar as métricas experimentais."
         )
     try:
         df = pd.read_csv(caminho)
     except Exception as exc:
-        return None, f"Não foi possível ler `results/metricas_teste.csv`: {exc}"
+        return None, f"Não foi possível ler `results/metricas.csv`: {exc}"
 
-    colunas_esperadas = {"modelo", "n_amostras", "mae_kwh", "rmse_kwh"}
+    colunas_esperadas = {"modelo", "mae", "rmse", "n_dias"}
     if not colunas_esperadas.issubset(df.columns):
         return None, (
-            "Arquivo `results/metricas_teste.csv` está fora do esquema esperado "
-            "(`modelo, n_amostras, mae_kwh, rmse_kwh`)."
+            "Arquivo `results/metricas.csv` está fora do esquema esperado "
+            "(`modelo, mae, rmse, n_dias`)."
         )
     return df, None
 
@@ -585,10 +585,10 @@ def renderizar_aba_historico() -> None:
             hide_index=True,
             column_config={
                 "modelo": st.column_config.TextColumn("Modelo"),
-                "mae_kwh": st.column_config.NumberColumn("MAE (kWh)", format="%.4f"),
-                "rmse_kwh": st.column_config.NumberColumn("RMSE (kWh)", format="%.4f"),
-                "n_amostras": st.column_config.NumberColumn(
-                    "Dias avaliáveis (n_amostras)", format="%d"
+                "mae": st.column_config.NumberColumn("MAE (kWh)", format="%.4f"),
+                "rmse": st.column_config.NumberColumn("RMSE (kWh)", format="%.4f"),
+                "n_dias": st.column_config.NumberColumn(
+                    "Dias avaliáveis (n_dias)", format="%d"
                 ),
             },
         )
@@ -598,19 +598,19 @@ def renderizar_aba_historico() -> None:
     graficos_teste = (
         (
             col_previsoes,
-            RESULTS_DIR / "grafico_previsoes_teste.png",
+            RESULTS_DIR / "comparacao.png",
             "Previsões no conjunto de teste",
         ),
         (
             col_residuos,
-            RESULTS_DIR / "grafico_residuos_teste.png",
+            RESULTS_DIR / "residuos.png",
             "Resíduos no conjunto de teste",
         ),
     )
     for coluna, caminho, legenda in graficos_teste:
         with coluna:
             if caminho.is_file():
-                st.image(str(caminho), caption=legenda, width="stretch")
+                st.image(str(caminho), caption=legenda, use_container_width=True)
             else:
                 st.info(
                     f"Gráfico `{caminho.name}` ainda não encontrado. "

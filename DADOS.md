@@ -1,52 +1,70 @@
 # DADOS
 
-## De onde vem
-A base é a "Individual household electric power consumption" da UCI: https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption
-É de uma casa só, na França, com medição a cada minuto. A licença é CC BY 4.0, então dá pra usar e redistribuir desde que cite a fonte.
-O ZIP é individual+household+electric+power+consumption.zip e o arquivo de dentro é household_power_consumption.txt. Ele fica em data/raw/ e não sobe pro Git.
-SHA-256 do ZIP: 9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff (20.640.916 bytes, baixado em 01/12/2026)
+## Identificação da Base Externa
 
-## O que a gente usou
-Só as colunas Date, Time e Global_active_power. O arquivo é separado por ponto e vírgula, a data vem como dd/mm/aaaa e a hora como HH:MM:SS. A potência tá em kW e quando falta vem um "?", que vira NaN.
-Recorte: 01/01/2007 até 31/12/2009, ou seja 1.096 dias.
+- **Nome da base:** *Individual Household Electric Power Consumption*
+- **Responsáveis / Autores:** Georges Hebrail e Alice Berard (EDF R&D, Clamart, França) — disponibilizada pelo *UCI Machine Learning Repository*
+- **URL de acesso:** https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption
+- **Data de obtenção:** `01/12/2026`
+- **Licença / Condições de uso:** Creative Commons Attribution 4.0 International (**CC BY 4.0**), permitindo uso e redistribuição mediante atribuição à fonte.
+- **Arquivo fonte:** `individual+household+electric+power+consumption.zip` (`20.640.916` bytes; não versionado em `data/raw/`), contendo internamente `household_power_consumption.txt`.
+- **SHA-256 do ZIP oficial:** `9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff`
 
-## Como foi tratado
-1. Timestamp que não dá pra ler, que cai fora do recorte ou que não tá certinho no minuto (segundo diferente de 00) é jogado fora.
-2. Potência vazia, "?", infinita ou negativa conta como inválida.
-3. Se o mesmo minuto aparece repetido com o mesmo valor, fica só um. Se aparece com valores diferentes, o minuto inteiro vira inválido. Nenhum minuto é somado duas vezes.
-4. Energia do dia em kWh = soma das potências dos minutos (kW) dividida por 60, porque cada minuto é 1/60 de hora.
-5. O dia só é válido se tiver os 1.440 minutos e todos com potência válida. Se faltar um minuto que seja, o kwh fica vazio. Nada de usar soma parcial.
-6. Depois reindexamos o calendário inteiro, então dia sem registro nenhum continua no CSV com kwh vazio e medicoes_validas 0.
+## Escopo e Dicionário de Atributos
 
-## CSV gerado
-Arquivo data/dados_diarios.csv com as colunas data, kwh, medicoes_validas e valido. São 1.096 linhas em ordem, data no formato YYYY-MM-DD, kwh em kWh sem arredondar. Pra ler o valido certinho use ler_dados_diarios() do data_prep, que converte o texto True/False pra booleano de verdade.
+O arquivo bruto é separado por ponto e vírgula (`;`), com data no formato `dd/mm/aaaa`, hora em `HH:MM:SS` e marcador de ausência `?` (convertido em `NaN`). O recorte utilizado abrange de **01/01/2007 a 31/12/2009** (**1.096 dias** de calendário) de uma única residência na França.
 
-## Contagens
-Rodando python -m src.data_prep sai isso aqui:
+### Atributos selecionados da fonte (`household_power_consumption.txt`)
 
-| item | quantidade |
-|---|---|
-| registros lidos | 2075259 |
-| timestamp inválido | 0 |
-| fora do recorte | 497019 |
-| fora da grade de minutos | 0 |
-| potência inválida | 8346 |
-| duplicatas idênticas | 0 |
-| minutos conflitantes | 0 |
-| dias no calendário | 1096 |
-| dias válidos | 1041 |
-| dias inválidos | 55 |
-| dias sem nenhum registro | 0 |
-| minutos usados | 1578240 |
+| Atributo | Tipo / Formato | Unidade | Descrição |
+| :--- | :--- | :--- | :--- |
+| `Date` | Texto (`dd/mm/aaaa`) | — | Data da medição por minuto |
+| `Time` | Texto (`HH:MM:SS`) | — | Horário da medição por minuto |
+| `Global_active_power` | Numérico (`float`, `?` = ausência) | kW | Potência ativa global média por minuto da residência |
 
-Ou seja, o arquivo tem todos os minutos de 2007 a 2009 (1.096 × 1.440 = 1.578.240), sem duplicata nem horário zoado. O problema são os 8.346 minutos com "?", que derrubam 55 dias. Esses dias ficam com kwh vazio no CSV.
+### Atributos do conjunto tratado (`data/dados_diarios.csv`)
 
-## Testes
-Os testes tão em tests/test_data_prep.py e rodam com python -m pytest. Eles conferem que 1.440 minutos a 1 kW dão 24 kWh, que dia incompleto é inválido, que duplicata não deixa um dia incompleto virar válido, que minuto com valores conflitantes derruba o dia, que "?" e potência negativa invalidam, e que dia ausente continua no calendário.
+| Atributo | Tipo / Formato | Unidade | Descrição |
+| :--- | :--- | :--- | :--- |
+| `data` | Texto ISO (`YYYY-MM-DD`) | — | Data do calendário contínuo (1.096 linhas em ordem cronológica) |
+| `kwh` | Numérico (`float` ou vazio) | kWh | Energia diária consumida ($\sum \text{kW} \div 60$); vazio (`NaN`) quando `valido = False` |
+| `medicoes_validas` | Inteiro (`0` a `1440`) | minutos | Quantidade de minutos distintos com potência válida no dia |
+| `valido` | Booleano (`True` / `False`) | — | Indica se o dia possui os 1.440 minutos distintos e todos com potência válida |
 
-## Conferência manual
-Escolher um dia válido, filtrar os 1.440 minutos dele no txt, somar a Global_active_power e dividir por 60. Tem que bater com o kwh do CSV com diferença menor que 0,000001.
-Dia escolhido: 15/03/2008 | lendo o txt direto, sem pandas: 1.440 minutos, soma ÷ 60 = 26,271666666666682 kWh | valor no CSV: 26,271666666666665 kWh | diferença de uns 10⁻¹⁴, bem abaixo da tolerância, então bateu
+> Para leitura tipada em Python, utilizar `ler_dados_diarios()` em `src/data_prep.py` (ou `carregar_dados_diarios()` em `src/train.py`), que interpretam explicitamente `"True"`/`"False"` sem aplicar `bool()` diretamente sobre strings.
 
-## Validação em clone limpo
-Clonar o repositório em outro PC, criar o ambiente virtual, instalar pelo requirements.txt, colocar o ZIP em data/raw/, conferir o SHA-256, rodar python -m src.data_prep e python -m pytest e ver se as contagens batem com essa tabela.
+## Procedimento de Preparação e Reprodução do Recorte
+
+Executado por `python -m src.data_prep` (`src/data_prep.py`):
+
+1. Leitura exclusiva das colunas `Date`, `Time` e `Global_active_power` diretamente do ZIP oficial.
+2. Conversão de `Date` + `Time` para timestamp (`dd/mm/aaaa HH:MM:SS`), descartando timestamps inválidos, fora do recorte `2007-01-01`–`2009-12-31` ou fora da grade exata de minutos (segundos ≠ `00`).
+3. Conversão de `Global_active_power` para `float`, marcando `?`, valores não finitos ou negativos como `NaN`.
+4. Remoção de duplicatas idênticas de `(data_hora, potencia_kw)` e invalidação integral de minutos com valores conflitantes, evitando somar qualquer minuto duas vezes.
+5. Conversão para energia diária em kWh: soma das potências válidas de cada minuto (kW) dividida por `60`. Apenas dias com os `1.440` minutos distintos esperados e todos com potência válida recebem `valido = True` e `kwh` preenchido (nunca somas parciais).
+6. Reindexação do calendário completo de **1.096 dias**, preservando dias ausentes ou inválidos com `kwh` vazio (`NaN`) e `medicoes_validas` correspondente.
+
+## Contagens do Recorte (saída de `python -m src.data_prep`)
+
+| Indicador | Quantidade |
+| :--- | ---: |
+| Registros lidos no arquivo bruto | 2.075.259 |
+| Timestamps inválidos | 0 |
+| Registros fora do recorte (`2007`–`2009`) | 497.019 |
+| Registros fora da grade de minutos | 0 |
+| Medições com potência inválida (`?`, negativa ou não finita) | 8.346 |
+| Duplicatas idênticas removidas | 0 |
+| Minutos conflitantes invalidados | 0 |
+| Minutos usados no recorte (`1.096 × 1.440`) | 1.578.240 |
+| Dias no calendário completo | 1.096 |
+| Dias válidos (`1.440` medições válidas) | 1.041 |
+| Dias inválidos (`kwh = NaN`) | 55 |
+| Dias sem nenhum registro | 0 |
+
+Os 55 dias inválidos decorrem exclusivamente das 8.346 medições com potência ausente (`?`), preservadas como lacunas (`NaN`) em `data/dados_diarios.csv`.
+
+## Verificações de Qualidade e Reprodução
+
+- **Testes automatizados (`tests/test_data_prep.py`):** validam que 1.440 minutos a `1 kW` resultam em `24 kWh`, dia incompleto é marcado como inválido, duplicata não transforma dia incompleto em válido, minuto com valores conflitantes invalida o dia, `?` e potência negativa invalidam o minuto, e dia ausente permanece no calendário reindexado.
+- **Conferência manual independente:** para o dia `15/03/2008`, somando diretamente as `1.440` medições em `household_power_consumption.txt` (sem `pandas`) e dividindo por `60`, obteve-se `26,271666666666682 kWh`, contra `26,271666666666665 kWh` em `data/dados_diarios.csv` (diferença absoluta `~10⁻¹⁴ kWh`, muito abaixo da tolerância de `10⁻⁶ kWh`).
+- **Validação em clone limpo:** clonar o repositório em outro computador, criar o ambiente virtual e instalar `requirements.txt`, colocar o ZIP oficial em `data/raw/`, conferir o SHA-256 e executar `python -m src.data_prep` e `python -m pytest`, verificando a reprodução integral das contagens acima.
